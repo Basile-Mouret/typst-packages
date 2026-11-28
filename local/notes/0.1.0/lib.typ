@@ -1,6 +1,6 @@
 // notes package: lecture notes layout + theorem environments.
 // Usage: #import "@local/notes:0.1.0": *
-//        #show: notes_template(course: ..., title: ..., ...)
+//        #show: notes_template(course: ..., title: ..., author: ..., ...)
 
 // Re-export the theorem environments
 #import "@local/theorems:0.1.0": *
@@ -8,11 +8,12 @@
 #let notes_template(
   course: "",
   title: "Title",
+  author: "",
   date: "Date",
   professor: "Professor",
   lang: "en",
 ) = body => {
-  set document(title: title)
+  set document(title: title, author: if author != "" { author } else { () })
   set text(lang: lang, size: 11pt)
   set par(justify: true)
   set heading(numbering: "I.1")
@@ -46,6 +47,10 @@
     ]
     #text(size: 20pt, weight: "bold", title)
     #v(0.1em)
+    #if author != "" [
+      #text(size: 12pt, author)
+      #v(0.1em)
+    ]
     #text(fill: luma(80))[#professor #h(0.4em) · #h(0.4em) #date]
   ]
   v(0.3em)

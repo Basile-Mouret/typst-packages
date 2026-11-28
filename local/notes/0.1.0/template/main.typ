@@ -3,6 +3,7 @@
 #show: notes_template(
   course: "Analysis",
   title: "Chapter 1 — Sequences",
+  author: "Your Name",
   date: "November 28, 2026",
   professor: "Prof. Smith",
 )
