@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Trouve automatiquement tous les packages qui ont une section [template]
+  # Find every package that has a [template] section
   discover:
     runs-on: ubuntu-latest
     outputs:
@@ -29,7 +29,7 @@ jobs:
           PY
           cat "$GITHUB_OUTPUT"
 
-  # Pour chaque template : typst init, puis make && make clean (ou typst compile)
+  # For each template: typst init, then make && make clean (or typst compile)
   compile:
     needs: discover
     runs-on: ubuntu-latest
@@ -50,19 +50,36 @@ jobs:
       - name: typst init
         run: typst init "@local/${{ matrix.template.name }}:${{ matrix.template.version }}" "$RUNNER_TEMP/proj"
 
-      - name: Compilation
+      - name: Compile
         working-directory: ${{ runner.temp }}/proj
+        env:
+          NAME: ${{ matrix.template.name }}
+          ENTRY: ${{ matrix.template.entry }}
         run: |
-          mkdir -p "$RUNNER_TEMP/out"
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
           if [ -f Makefile ]; then
             make
-            find . -name '*.pdf' -exec cp {} "$RUNNER_TEMP/out/" \;
+            pdf=$(find . -name '*.pdf' -print -quit)
+            if [ -z "$pdf" ]; then echo "::error::make produced no PDF"; exit 1; fi
+            cp "$pdf" "$OUT/$NAME.pdf"
             make clean
           else
-            typst compile "${{ matrix.template.entry }}" "$RUNNER_TEMP/out/${{ matrix.template.name }}.pdf"
+            typst compile "$ENTRY" "$OUT/$NAME.pdf"
           fi
-          ls -l "$RUNNER_TEMP/out"
-          test -n "$(ls -A "$RUNNER_TEMP/out")" || { echo "::error::aucun PDF produit"; exit 1; }
+
+      - name: Render previews (pages 1-2 as PNG)
+        env:
+          NAME: ${{ matrix.template.name }}
+        run: |
+          OUT="$RUNNER_TEMP/out"
+          command -v pdftoppm >/dev/null || sudo apt-get install -y -qq poppler-utils
+          pages=$(pdfinfo "$OUT/$NAME.pdf" | awk '/^Pages:/ {print $2}')
+          for p in 1 2; do
+            if [ "$p" -le "$pages" ]; then
+              pdftoppm -png -r 80 -f "$p" -l "$p" -singlefile "$OUT/$NAME.pdf" "$OUT/$NAME-p$p"
+            fi
+          done
+          ls -l "$OUT"
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -70,3 +87,29 @@ jobs:
           name: pdf-${{ matrix.template.name }}-${{ matrix.template.version }}
           path: ${{ runner.temp }}/out/
           if-no-files-found: ignore
+
+  # On main, publish the PDFs and PNGs to the `previews` branch (used by the README)
+  publish-previews:
+    needs: compile
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pdf-*
+          path: previews
+          merge-multiple: true
+
+      - name: Force-push to the previews branch
+        working-directory: previews
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b previews
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Previews for ${GITHUB_SHA::7}"
+          git push -f -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" previews
