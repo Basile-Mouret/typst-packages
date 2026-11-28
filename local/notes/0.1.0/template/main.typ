@@ -29,3 +29,15 @@
 #example[$[|1, 5|]$ is finite.]
 
 #attention[Don't confuse finite and countable.]
+
+#exercise("Unions")[
+  Show that a finite union of finite sets is finite.
+]
+
+#solution[
+  By induction on the number of sets, using $|A union B| <= |A| + |B|$.
+]
+
+#answer[
+  Write $A union B = A union (B without A)$, a disjoint union of finite sets.
+]
