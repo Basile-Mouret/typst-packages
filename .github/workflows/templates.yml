@@ -1,0 +1,72 @@
+name: Templates
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Trouve automatiquement tous les packages qui ont une section [template]
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      templates: ${{ steps.list.outputs.templates }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import glob, json, tomllib
+          found = []
+          for m in sorted(glob.glob("local/*/*/typst.toml")):
+              with open(m, "rb") as f:
+                  t = tomllib.load(f)
+              if "template" in t:
+                  _, name, version, _ = m.split("/")
+                  found.append({"name": name, "version": version,
+                                "entry": t["template"]["entrypoint"]})
+          print("templates=" + json.dumps(found))
+          PY
+          cat "$GITHUB_OUTPUT"
+
+  # Pour chaque template : typst init, puis make && make clean (ou typst compile)
+  compile:
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        template: ${{ fromJson(needs.discover.outputs.templates) }}
+    name: ${{ matrix.template.name }} ${{ matrix.template.version }}
+    env:
+      TYPST_PACKAGE_PATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: ^0.15.0
+
+      - name: typst init
+        run: typst init "@local/${{ matrix.template.name }}:${{ matrix.template.version }}" "$RUNNER_TEMP/proj"
+
+      - name: Compilation
+        working-directory: ${{ runner.temp }}/proj
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ -f Makefile ]; then
+            make
+            find . -name '*.pdf' -exec cp {} "$RUNNER_TEMP/out/" \;
+            make clean
+          else
+            typst compile "${{ matrix.template.entry }}" "$RUNNER_TEMP/out/${{ matrix.template.name }}.pdf"
+          fi
+          ls -l "$RUNNER_TEMP/out"
+          test -n "$(ls -A "$RUNNER_TEMP/out")" || { echo "::error::aucun PDF produit"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-${{ matrix.template.name }}-${{ matrix.template.version }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: ignore
