@@ -16,7 +16,7 @@ Compiled automatically by GitHub Actions on every push to `main`.
 
 | Notes | Report |
 |:---:|:---:|
-| [![notes](https://github.com/Basile-Mouret/typst-packages/raw/previews/notes-p1.png)](https://github.com/Basile-Mouret/typst-packages/blob/previews/notes.pdf) | [![report p1](https://github.com/Basile-Mouret/typst-packages/raw/previews/report-p1.png)](https://github.com/Basile-Mouret/typst-packages/blob/previews/report.pdf) [![report p2](https://github.com/Basile-Mouret/typst-packages/raw/previews/report-p2.png)](https://github.com/Basile-Mouret/typst-packages/blob/previews/report.pdf) |
+| [![notes](https://github.com/Basile-Mouret/typst-packages/raw/previews/notes-p1.png)](https://github.com/Basile-Mouret/typst-packages/blob/previews/notes.pdf) | [![report p1](https://github.com/Basile-Mouret/typst-packages/raw/previews/report-p1.png)](https://github.com/Basile-Mouret/typst-packages/blob/previews/report.pdf) |
 
 Click a preview to open the full PDF.
 
@@ -121,7 +121,7 @@ Built on [`ctheorems`](https://typst.app/universe/package/ctheorems), which is d
 - **Make a block unnumbered**: `.with(numbering: none)`.
 - **Import directly** (quick document, no template): `#import "@local/theorems:0.1.0": *`. That document will only compile on a machine where this repo is installed.
 
-### Why a symlink?
+### symlink
 
 `config.typ` exists only once, in `local/theorems/0.1.0/`. Each template reaches it through a relative symlink:
 
