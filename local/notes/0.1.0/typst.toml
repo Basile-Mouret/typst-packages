@@ -1,0 +1,9 @@
+[package]
+name = "notes"
+version = "0.1.0"
+entrypoint = "lib.typ"
+description = "Template de notes de cours"
+
+[template]
+path = "template"
+entrypoint = "main.typ"
