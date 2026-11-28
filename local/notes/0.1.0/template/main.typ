@@ -1,32 +1,30 @@
-#import "notes.typ": notes_template
+#import "@local/notes:0.1.0": *
 
 #show: notes_template(
-  course: "",
-  title: "Title",
-  date: "Date",
-  professor: "Professor",
+  course: "Analysis",
+  title: "Chapter 1 — Sequences",
+  date: "November 28, 2026",
+  professor: "Prof. Smith",
 )
-
-#import "packages/theorems/config.typ": *
-#set heading(numbering: "I.1")
-#show: thmrules
 
 = Introduction
 
-#definition(title: "Exemple de définition")[
-  Un ensemble $E$ est _fini_ s'il est en bijection avec $[|1, n|]$ pour un certain $n in NN$.
+#definition("Finite set")[
+  A set $E$ is _finite_ if it is in bijection with $[|1, n|]$ for some $n in NN$.
 ]
 
 #theorem[
-  Toute partie d'un ensemble fini est finie.
-]
+  Every subset of a finite set is finite.
+] <thm-finite>
 
 #proof[
-  Par récurrence sur le cardinal.
+  By induction on the cardinality.
 ]
 
-#remark[Ceci est une remarque.]
+#corollary[A consequence of @thm-finite.]
 
-#example[$[|1, 5|]$ est fini.]
+#remark[This is a remark.]
 
-#attention[Ne pas confondre fini et dénombrable.]
+#example[$[|1, 5|]$ is finite.]
+
+#attention[Don't confuse finite and countable.]

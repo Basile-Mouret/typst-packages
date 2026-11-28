@@ -1,15 +1,15 @@
 #import "@preview/ctheorems:1.1.3": *
 
-// ── Palette : changez une couleur ici, tout le bloc suit ─────────────
-#let c-theorem     = rgb("#2f6fb3") // bleu
-#let c-proposition = rgb("#2a8c8c") // bleu-vert
-#let c-lemma       = rgb("#5b6fa8") // bleu ardoise
-#let c-definition  = rgb("#3a8f4f") // vert
+// ── Palette: change a color here, the whole block follows ────────────
+#let c-theorem     = rgb("#2f6fb3") // blue
+#let c-proposition = rgb("#2a8c8c") // teal
+#let c-lemma       = rgb("#5b6fa8") // slate blue
+#let c-definition  = rgb("#3a8f4f") // green
 #let c-example     = rgb("#c77d1a") // orange
-#let c-remark      = rgb("#7a7a7a") // gris
-#let c-attention   = rgb("#c4513b") // rouge
+#let c-remark      = rgb("#7a7a7a") // grey
+#let c-attention   = rgb("#c4513b") // red
 
-// Bloc coloré : fond très clair, barre à gauche, titre dans la couleur
+// Colored box: very light background, left bar, title in the color
 #let colorbox(identifier, head, color, ..args) = thmbox(
   identifier,
   head,
@@ -23,7 +23,7 @@
   ..args,
 )
 
-// Bloc léger : juste une barre colorée, sans fond
+// Light block: just a colored bar, no background
 #let colorline(identifier, head, color, ..args) = thmbox(
   identifier,
   head,

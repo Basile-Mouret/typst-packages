@@ -2,8 +2,9 @@
 name = "notes"
 version = "0.1.0"
 entrypoint = "lib.typ"
-description = "Template de notes de cours"
+description = "Lecture notes: page layout + theorems"
 
+# Optional: example used for the CI preview (typst init copies a single main.typ)
 [template]
 path = "template"
 entrypoint = "main.typ"

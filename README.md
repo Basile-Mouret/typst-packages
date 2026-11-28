@@ -6,7 +6,7 @@ My personal [Typst](https://typst.app) templates, ready to use with `typst init`
 
 | Package | Kind | Purpose |
 |---|---|---|
-| `@local/notes:0.1.0` | template | Lecture notes |
+| `@local/notes:0.1.0` | package | Lecture notes (single `.typ` file, layout + theorems) |
 | `@local/report:0.1.0` | template | Reports (cover page, chapters, bibliography) |
 | `@local/theorems:0.1.0` | package | Colored theorem environments (ctheorems), shared by both templates |
 
@@ -40,10 +40,8 @@ export TYPST_PACKAGE_PATH="$HOME/.typst-packages"
 └── local/
     ├── notes/0.1.0/
     │   ├── typst.toml                # package manifest
-    │   └── template/                 # copied by typst init
-    │       ├── main.typ
-    │       ├── notes.typ             # page layout
-    │       └── packages/theorems  →  ../../../../theorems/0.1.0   (symlink)
+    │   ├── lib.typ                   # notes_template, imports @local/theorems
+    │   └── template/main.typ         # example, used for the CI preview
     ├── report/0.1.0/
     │   ├── typst.toml
     │   └── template/
@@ -61,26 +59,26 @@ export TYPST_PACKAGE_PATH="$HOME/.typst-packages"
 
 ### Lecture notes
 
-```bash
-typst init @local/notes:0.1.0 my-course
-```
+`notes` is a package, not a project folder: a course is a single `.typ` file, anywhere on disk.
 
 ```typst
-#import "notes.typ": notes_template
+#import "@local/notes:0.1.0": *
 
 #show: notes_template(
   course: "Analysis",
   title: "Chapter 1 — Sequences",
   date: "November 28, 2026",
   professor: "Prof. Smith",
+  lang: "fr",          // default: "en"
 )
 
-#import "packages/theorems/config.typ": *
-#set heading(numbering: "I.1")
-#show: thmrules.with(qed-symbol: $square$)
+= Sequences
+#definition[...]
 ```
 
-The title block sits at the top of the first page, a header (course · title) starts on page 2, and pages are numbered "1 / N".
+That one import is enough: all theorem environments (`theorem`, `definition`, `proof`…) are available and styled, and headings are numbered "I.1". The title block sits at the top of the first page, a header (course · title) starts on page 2, and pages are numbered "1 / N".
+
+Such a file only compiles on a machine where this repo is installed, so share the **PDF**. `typst init @local/notes:0.1.0 my-course` still works and creates a folder with just an example `main.typ`.
 
 ### Report
 
@@ -106,7 +104,7 @@ Built on [`ctheorems`](https://typst.app/universe/package/ctheorems), which is d
 | `definition` | green box | 1.1, 1.2… |
 | `example` | orange bar | 1.1, 1.2… |
 | `remark` | grey bar, italic | 1.1, 1.2… |
-| `warning` | red box | unnumbered |
+| `attention` | red box | unnumbered |
 | `proof` | italic, ends with □ | — |
 
 ```typst
@@ -114,7 +112,7 @@ Built on [`ctheorems`](https://typst.app/universe/package/ctheorems), which is d
 #theorem[Every subset of a finite set is finite.] <thm-finite>
 #proof[By induction.]
 #corollary[A consequence of @thm-finite.]
-#warning[Don't confuse finite and countable.]
+#attention[Don't confuse finite and countable.]
 ```
 
 - **Change a color**: edit the matching `c-…` variable at the top of `local/theorems/0.1.0/config.typ`. The background, bar and title all follow.
