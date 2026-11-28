@@ -7,6 +7,7 @@
 #let c-definition  = rgb("#3a8f4f") // vert
 #let c-example     = rgb("#c77d1a") // orange
 #let c-remark      = rgb("#7a7a7a") // gris
+#let c-attention   = rgb("#c4513b") // rouge
 
 // Bloc coloré : fond très clair, barre à gauche, titre dans la couleur
 #let colorbox(identifier, head, color, ..args) = thmbox(
@@ -49,3 +50,5 @@
   titlefmt: t => text(style: "italic", t),
   separator: [.#h(0.4em)],
 )
+#let attention = colorbox("attention", "Attention", c-attention).with(numbering: none)
+
